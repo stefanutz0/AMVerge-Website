@@ -13,6 +13,7 @@ type Props = {
     align?: "left" | "center" | "right";
     placement?: "down" | "up";
     onDownloaded?: () => void;
+    onOpenChange?: (open: boolean) => void;
 };
 
 export default function DownloadDropdown({
@@ -21,12 +22,17 @@ export default function DownloadDropdown({
     align = "center",
     placement = "down",
     onDownloaded,
+    onOpenChange,
 }: Props) {
     const rootRef = useRef<HTMLDivElement>(null);
     const [open, setOpen] = useState(false);
     const [downloading, setDownloading] = useState<DownloadTarget | null>(null);
     const [appTag, setAppTag] = useState<string | null>(null);
     const [extTag, setExtTag] = useState<string | null>(null);
+
+    useEffect(() => {
+        onOpenChange?.(open);
+    }, [open, onOpenChange]);
 
     useEffect(() => {
         if (!open) return;
