@@ -344,15 +344,18 @@ export default function Navbar() {
 
                     <div className="nav-right">
                         <div className="nav-actions">
-                            <input
-                                type="range"
-                                min={0}
-                                max={360}
-                                value={hue}
-                                onChange={(e) => setHue(Number(e.target.value))}
-                                className="hue-slider"
-                                aria-label="Accent color"
-                            />
+                            <div className="color-slider-wrapper">
+                                <input
+                                    type="range"
+                                    min="0"
+                                    max="360"
+                                    value={hue}
+                                    onChange={(e) => setHue(Number(e.target.value))}
+                                    className="color-slider"
+                                    style={{ accentColor: `hsl(${hue}, 100%, 50%)` }}
+                                    aria-label="Accent color"
+                                />
+                            </div>
                             <DownloadDropdown
                                 buttonClassName="nav-download"
                                 align="right"
