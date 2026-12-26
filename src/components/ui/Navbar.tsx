@@ -51,7 +51,6 @@ const mobileResourceLinks = [
 
 let hiddenCache = false;
 let scrolledCache = false;
-let currentHue = 120;
 const scrollListeners = new Set<() => void>();
 
 function onWindowScroll() {
@@ -119,63 +118,16 @@ export default function Navbar() {
             ? openGroupState.id
             : null;
 
+    const [hue, setHue] = useState(() => {
+        const cached = localStorage.getItem("accent-hue");
+        return cached ? Number(cached) : 120;
+    });
+
     useEffect(() => {
-        const root = document.documentElement;
-        const reduced = window.matchMedia(
-            "(prefers-reduced-motion: reduce)",
-        ).matches;
-
-        if (reduced) {
-            root.style.setProperty("--accent", "hsl(120, 100%, 50%)");
-            root.style.setProperty("--hue", "120");
-            return;
-        }
-
-        let rafId = 0;
-        let lastTime = performance.now();
-        let lastPaint = 0;
-
-        const tick = (now: number) => {
-            const dt = (now - lastTime) / 1000;
-            lastTime = now;
-            currentHue = (currentHue + dt * 24) % 360;
-
-            if (now - lastPaint >= 33) {
-                lastPaint = now;
-                const rounded = currentHue.toFixed(1);
-                root.style.setProperty("--accent", `hsl(${rounded}, 100%, 50%)`);
-                root.style.setProperty("--hue", rounded);
-            }
-
-            rafId = window.requestAnimationFrame(tick);
-        };
-
-        const start = () => {
-            if (!rafId) {
-                lastTime = performance.now();
-                rafId = window.requestAnimationFrame(tick);
-            }
-        };
-
-        const stop = () => {
-            if (rafId) {
-                window.cancelAnimationFrame(rafId);
-                rafId = 0;
-            }
-        };
-
-        const onVisibility = () => {
-            if (document.hidden) stop();
-            else start();
-        };
-
-        start();
-        document.addEventListener("visibilitychange", onVisibility);
-        return () => {
-            stop();
-            document.removeEventListener("visibilitychange", onVisibility);
-        };
-    }, []);
+        document.documentElement.style.setProperty("--accent", `hsl(${hue}, 100%, 50%)`);
+        document.documentElement.style.setProperty("--hue", String(hue));
+        localStorage.setItem("accent-hue", String(hue));
+    }, [hue]);
 
     useEffect(() => {
         if (!openGroup && !menuOpen) return;
@@ -392,6 +344,15 @@ export default function Navbar() {
 
                     <div className="nav-right">
                         <div className="nav-actions">
+                            <input
+                                type="range"
+                                min={0}
+                                max={360}
+                                value={hue}
+                                onChange={(e) => setHue(Number(e.target.value))}
+                                className="hue-slider"
+                                aria-label="Accent color"
+                            />
                             <DownloadDropdown
                                 buttonClassName="nav-download"
                                 align="right"
